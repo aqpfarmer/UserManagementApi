@@ -1,0 +1,135 @@
+@UserManagementApi_HostAddress = http://localhost:5185
+@jwt_token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ0ZXN0ZXI1MCIsImp0aSI6IjE1ODMyODlkLTY3MDAtNGEwOS05ZDNjLTRjMWQ4YmJmMDZkZSIsImV4cCI6MTc1NjA2Mzc1NX0.JMndUhCAkjeJBahLVNZvyha17rf4Cr3dYqJmUPl2rRg
+
+
+
+### Login to get JWT token
+POST {{UserManagementApi_HostAddress}}/users/login
+Content-Type: application/json
+
+{
+    "username": "tester50",
+	"password": "TestPass123SuperSuperSuperLongNow"
+}
+
+### Create User (valid)
+POST {{UserManagementApi_HostAddress}}/users
+Content-Type: application/json
+
+{
+	"username": "tester50",
+	"PasswordHash": "TestPass123SuperSuperSuperLongNow",
+	"email": "tester50@example.com"
+}
+
+### Create User (missing password)
+POST {{UserManagementApi_HostAddress}}/users
+Content-Type: application/json
+
+{
+	"username": "tester12",
+	"PasswordHash": "",
+	"email": "tester12@example.com"
+}
+
+### Create User (invalid email)
+POST {{UserManagementApi_HostAddress}}/users
+Content-Type: application/json
+
+{
+	"username": "tester13",
+	"PasswordHash": "TestPass123",
+	"email": "invalidemail"
+}
+
+### Create User (duplicate)
+POST {{UserManagementApi_HostAddress}}/users
+Content-Type: application/json
+
+{
+	"username": "tester11",
+	"PasswordHash": "AnotherPass123",
+	"email": "tester11@example.com"
+}
+
+### Create User (malformed JSON)
+POST {{UserManagementApi_HostAddress}}/users
+Content-Type: application/json
+
+{
+	"username": "tester14"
+	"PasswordHash": "TestPass123"
+	"email": "tester14@example.com"
+}
+
+
+
+### Get All Users (requires token)
+GET {{UserManagementApi_HostAddress}}/users
+Accept: application/json
+Authorization: Bearer {{jwt_token}}
+
+
+### Password Verify (valid, requires token)
+POST {{UserManagementApi_HostAddress}}/users/tester50/verify
+Content-Type: application/json
+Authorization: Bearer {{jwt_token}}
+
+{
+	"password": "TestPass123SuperSuperSuperLongNow"
+}
+
+
+### Password Verify (invalid, requires token)
+POST {{UserManagementApi_HostAddress}}/users/tester12/verify
+Content-Type: application/json
+Authorization: Bearer {{jwt_token}}
+
+{
+	"password": "WrongPassword"
+}
+
+
+### Get User (requires token)
+GET {{UserManagementApi_HostAddress}}/users/tester50
+Accept: application/json
+Authorization: Bearer {{jwt_token}}
+
+
+
+### Update User (valid, requires token)
+PUT {{UserManagementApi_HostAddress}}/users/tester50
+Content-Type: application/json
+Authorization: Bearer {{jwt_token}}
+
+{
+	"username": "tester12aaaaa",
+	"PasswordHash": "NewPass456",
+	"email": "newemail@example.com"
+}
+
+
+### Update User (missing password, requires token)
+PUT {{UserManagementApi_HostAddress}}/users/tester11
+Content-Type: application/json
+Authorization: Bearer {{jwt_token}}
+
+{
+	"username": "tester11",
+	"PasswordHash": "",
+	"email": "newemail@example.com"
+}
+
+### Update User (invalid email)
+PUT {{UserManagementApi_HostAddress}}/users/tester11
+Content-Type: application/json
+
+{
+	"username": "tester11",
+	"PasswordHash": "NewPass456",
+	"email": "notanemail"
+}
+
+### Delete User
+DELETE {{UserManagementApi_HostAddress}}/users/tester50
+Authorization: Bearer {{jwt_token}}
